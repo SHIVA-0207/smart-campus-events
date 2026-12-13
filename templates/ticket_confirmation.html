@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Registration Pass {{ reg.registration_code }} | Smart Campus{% endblock %}
+
+{% block content %}
+<div class="page-header no-print">
+    <div>
+        <h1>Registration Confirmation Pass</h1>
+        <p class="page-subtitle">Present this QR pass at the event check-in desk.</p>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="{{ url_for('events.download_registration_pdf', reg_code=reg.registration_code) }}" class="btn btn-accent">
+            Download PDF Pass
+        </a>
+        <button type="button" onclick="window.print()" class="btn btn-outline">Print Pass</button>
+        {% if session.get('student_id') %}
+            <a href="{{ url_for('auth.dashboard') }}" class="btn btn-outline">Back to Dashboard</a>
+        {% elif session.get('admin_id') %}
+            <a href="{{ url_for('admin.event_registrations', event_id=reg.event_id) }}" class="btn btn-outline">Back to Participants</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="ticket-card animate-in">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <div>
+            <span class="badge badge-pink">{{ reg.category }}</span>
+            <h2 style="color: var(--forest); margin-top: 6px;">{{ reg.event_title }}</h2>
+        </div>
+        <div>
+            {% if reg.checked_in %}
+                <span class="badge badge-success">Checked In ({{ reg.checked_in_at }})</span>
+            {% elif reg.registration_status == 'Confirmed' %}
+                <span class="badge badge-info">Confirmed</span>
+            {% else %}
+                <span class="badge badge-danger">{{ reg.registration_status }}</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="ticket-perforation" aria-hidden="true"></div>
+
+    <div class="ticket-body">
+        <div>
+            <div class="ticket-code-box">
+                <div style="font-size: 0.78rem; color: var(--blue-coal); font-weight: 700;">UNIQUE REGISTRATION ID</div>
+                <div class="ticket-code">{{ reg.registration_code }}</div>
+            </div>
+
+            <ul class="event-meta">
+                <li><strong>Student Name:</strong> {{ reg.full_name }}</li>
+                <li><strong>Roll Number:</strong> {{ reg.roll_number }}</li>
+                <li><strong>Department:</strong> {{ reg.department }} (Year {{ reg.year_of_study }})</li>
+                <li><strong>Email:</strong> {{ reg.email }}</li>
+                <li><strong>Event Date:</strong> {{ reg.event_date|format_date }}</li>
+                <li><strong>Event Time:</strong> {{ reg.event_time|format_time }}</li>
+                <li><strong>Venue:</strong> {{ reg.venue }}</li>
+            </ul>
+        </div>
+
+        <div class="qr-box">
+            <img src="{{ url_for('events.registration_qr_image', reg_code=reg.registration_code) }}"
+                 alt="QR Code for {{ reg.registration_code }}">
+            <div style="font-size: 0.86rem; font-weight: 700; color: var(--forest);">Scan for Event Check-In</div>
+            <div style="font-size: 0.78rem; color: var(--blue-coal);">{{ reg.registration_code }}</div>
+        </div>
+    </div>
+
+    {% if session.get('student_id') and reg.registration_status == 'Confirmed' and not reg.checked_in and not is_past %}
+        <div class="no-print" style="border-top: 1px solid var(--border); padding-top: 14px; display: flex; justify-content: flex-end;">
+            <form method="POST"
+                  action="{{ url_for('events.cancel_registration', reg_code=reg.registration_code) }}"
+                  data-confirm="Cancel your registration for {{ reg.event_title }}? Your seat will be released.">
+                <button type="submit" class="btn btn-danger btn-sm">Cancel Registration</button>
+            </form>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

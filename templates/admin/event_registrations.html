@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Participants - {{ event.title }} | Smart Campus{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="badge">{{ event.category }}</span>
+        <h1 style="margin-top: 6px;">{{ event.title }} &ndash; Participants</h1>
+        <p class="page-subtitle">
+            {{ event.event_date|format_date }} at {{ event.event_time|format_time }} &middot; {{ event.venue }}
+        </p>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="{{ url_for('admin.export_event_registrations', event_id=event.event_id) }}" class="btn btn-accent">
+            Export CSV
+        </a>
+        <a href="{{ url_for('admin.checkin_desk', event_id=event.event_id) }}" class="btn btn-primary">
+            Open Check-In Desk
+        </a>
+        <a href="{{ url_for('admin.manage_events') }}" class="btn btn-outline">&larr; Back</a>
+    </div>
+</div>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Confirmed Registrations</div>
+        <div class="stat-value">{{ participants|length }} / {{ event.capacity }}</div>
+    </div>
+    <div class="stat-card success">
+        <div class="stat-label">Checked In</div>
+        <div class="stat-value">{{ checked_in_count }}</div>
+    </div>
+    <div class="stat-card accent">
+        <div class="stat-label">Remaining Capacity</div>
+        <div class="stat-value">{{ [event.capacity - participants|length, 0]|max }}</div>
+    </div>
+</section>
+
+<div class="card">
+    <div class="filter-bar" style="margin-bottom: 14px; padding: 10px 12px;">
+        <input
+            type="text"
+            id="clientTableSearch"
+            placeholder="Quick filter participants by name, roll number, department, or Reg ID..."
+        >
+    </div>
+
+    {% if participants %}
+        <div class="table-responsive">
+            <table class="data-table" id="filterableTable">
+                <thead>
+                    <tr>
+                        <th>Registration ID</th>
+                        <th>Roll Number</th>
+                        <th>Student Name</th>
+                        <th>Department &amp; Year</th>
+                        <th>Phone</th>
+                        <th>Check-In Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in participants %}
+                        <tr>
+                            <td><strong>{{ p.registration_code }}</strong></td>
+                            <td>{{ p.roll_number }}</td>
+                            <td>{{ p.full_name }}<br><small>{{ p.email }}</small></td>
+                            <td>{{ p.department }}<br><small>Year {{ p.year_of_study }}</small></td>
+                            <td>{{ p.phone }}</td>
+                            <td>
+                                {% if p.checked_in %}
+                                    <span class="badge badge-success">Checked In</span>
+                                    <br><small>{{ p.checked_in_at }}</small>
+                                {% else %}
+                                    <span class="badge badge-warning">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="actions-cell">
+                                    {% if not p.checked_in %}
+                                        <button type="button"
+                                                class="btn btn-primary btn-sm"
+                                                data-quick-checkin="{{ p.registration_code }}">
+                                            Mark Checked In
+                                        </button>
+                                    {% endif %}
+                                    <a href="{{ url_for('events.registration_confirmation', reg_code=p.registration_code) }}"
+                                       class="btn btn-outline btn-sm">Pass</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No participants registered yet</h3>
+            <p>Students who register for this event will appear here automatically.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/qr_checkin.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Manage Students | Smart Campus{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Manage Students</h1>
+        <p class="page-subtitle">View registered student accounts, registration counts, and account status.</p>
+    </div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">&larr; Back to Dashboard</a>
+</div>
+
+<form method="GET" action="{{ url_for('admin.manage_students') }}" class="filter-bar">
+    <input
+        type="text"
+        name="q"
+        value="{{ search_query }}"
+        placeholder="Search by student name, roll number, email, or department..."
+    >
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if search_query %}
+        <a href="{{ url_for('admin.manage_students') }}" class="btn btn-outline">Reset</a>
+    {% endif %}
+</form>
+
+<div class="card">
+    {% if students %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Roll No</th>
+                        <th>Full Name</th>
+                        <th>Department &amp; Year</th>
+                        <th>Contact</th>
+                        <th>Registrations</th>
+                        <th>Account Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stu in students %}
+                        <tr>
+                            <td><strong>{{ stu.roll_number }}</strong></td>
+                            <td>{{ stu.full_name }}</td>
+                            <td>{{ stu.department }}<br><small>Year {{ stu.year_of_study }}</small></td>
+                            <td>{{ stu.email }}<br><small>{{ stu.phone }}</small></td>
+                            <td>{{ stu.registration_count or 0 }}</td>
+                            <td>
+                                {% if stu.is_active %}
+                                    <span class="badge badge-success">Active</span>
+                                {% else %}
+                                    <span class="badge badge-danger">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="POST" action="{{ url_for('admin.toggle_student_status', student_id=stu.student_id) }}">
+                                    {% if stu.is_active %}
+                                        <button type="submit" class="btn btn-outline btn-sm">Deactivate</button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-primary btn-sm">Activate</button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No students found</h3>
+            <p>No student accounts match your current search.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

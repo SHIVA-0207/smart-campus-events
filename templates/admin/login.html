@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Admin Login | Smart Campus{% endblock %}
+
+{% block content %}
+<div class="auth-split animate-in">
+    <aside class="auth-aside admin-aside">
+        <div>
+            <span class="badge badge-warning">Coordinator Portal</span>
+            <h2>Admin &amp; Event Control Center</h2>
+            <p>
+                Publish campus events, manage participant capacities, export registration
+                lists, and verify attendees via QR check-in.
+            </p>
+            <ul class="auth-aside-list">
+                <li>&bull; Create, edit, and manage events</li>
+                <li>&bull; Real-time student &amp; registration metrics</li>
+                <li>&bull; Live QR Code Check-In Desk</li>
+            </ul>
+        </div>
+        <div style="font-size: 0.84rem; color: var(--sand-soft);">
+            Looking for student access?
+            <a href="{{ url_for('auth.login') }}" style="color: var(--peach-fuzz); font-weight: 600;">
+                Student Login &rarr;
+            </a>
+        </div>
+    </aside>
+
+    <div class="auth-form-pane">
+        <h1 class="card-title" style="font-size: 1.4rem; margin-bottom: 6px;">Admin &amp; Coordinator Login</h1>
+        <p class="page-subtitle" style="margin-bottom: 18px;">
+            Sign in with your administrator username or email.
+        </p>
+
+        <form method="POST" action="{{ url_for('admin.admin_login') }}">
+            <div class="form-group">
+                <label for="identifier">Admin Username or Email</label>
+                <input
+                    type="text"
+                    id="identifier"
+                    name="identifier"
+                    value="{{ identifier or '' }}"
+                    placeholder="e.g., admin"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="admin_password">Password</label>
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="admin_password"
+                        name="password"
+                        placeholder="Enter admin password"
+                        required
+                    >
+                    <button
+                        type="button"
+                        class="password-toggle-btn"
+                        data-toggle-password="admin_password"
+                        aria-label="Show password"
+                        aria-pressed="false"
+                        title="Show password"
+                    ></button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Login to Admin Panel</button>
+        </form>
+
+        <div class="demo-note">
+            <strong>Demo Admin:</strong> Username <code>admin</code> | Password <code>Admin@123</code>
+        </div>
+    </div>
+</div>
+{% endblock %}

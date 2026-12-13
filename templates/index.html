@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+{% block title %}Smart Campus | College Event Management System{% endblock %}
+
+{% block content %}
+<!-- 1. Split Hero Section (Modeled on Reference Image 3 with Brand Motion) -->
+<section class="hero-split">
+    <div class="hero-left">
+        <div class="hero-kicker hero-stagger-1">
+            <span class="pulse-dot"></span>
+            <span>Campus Life &amp; Student Activities</span>
+        </div>
+
+        <h1 class="hero-title hero-stagger-2">
+            Organization
+            <span style="display: block;">
+                <span class="hero-inline-box">of</span>College
+            </span>
+            <span class="hero-accent-word">Events</span>
+        </h1>
+
+        <p class="hero-copy hero-stagger-3">
+            Discover upcoming technical hackathons, hands-on workshops, cultural fests,
+            and sports championships. Register in seconds, receive a unique ID, and check in with QR passes.
+        </p>
+
+        <div class="hero-actions hero-stagger-4">
+            <a href="#events-directory" class="btn btn-accent">
+                Browse Events &rarr;
+            </a>
+
+            {% if session.get('student_id') %}
+                <a href="{{ url_for('auth.dashboard') }}" class="hero-link">
+                    Go to Dashboard &rarr;
+                </a>
+            {% elif session.get('admin_id') %}
+                <a href="{{ url_for('admin.dashboard') }}" class="hero-link">
+                    Open Admin Dashboard &rarr;
+                </a>
+            {% else %}
+                <a href="{{ url_for('auth.register') }}" class="hero-link">
+                    Create Student Account &rarr;
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="hero-right hero-stagger-5">
+        <div class="hero-stage-card">
+            <div class="hero-stage-header">
+                <span>UPCOMING SPOTLIGHT</span>
+                <span class="badge badge-warning">{{ campus_stats.upcoming_count or events|length }} Active</span>
+            </div>
+
+            <div class="hero-stage-list">
+                {% if events %}
+                    {% for ev in events[:3] %}
+                        <a href="{{ url_for('events.event_detail', event_id=ev.event_id) }}" class="hero-stage-item" style="text-decoration: none;">
+                            <div>
+                                <div class="hero-stage-item-title">{{ ev.title }}</div>
+                                <div class="hero-stage-item-meta">
+                                    {{ ev.event_date|format_date }} &middot; {{ ev.venue }}
+                                </div>
+                            </div>
+                            <span class="badge badge-pink">{{ ev.category }}</span>
+                        </a>
+                    {% endfor %}
+                {% else %}
+                    <div class="hero-stage-item">
+                        <div>
+                            <div class="hero-stage-item-title">Campus Event Portal Ready</div>
+                            <div class="hero-stage-item-meta">Check back soon for newly published campus events.</div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <a href="#events-directory" class="hero-bottom-pill" style="text-decoration: none;">
+            <span class="pulse-dot"></span>
+            <span><strong>{{ campus_stats.registration_count or 0 }}</strong> confirmed registrations &middot; Explore schedule</span>
+        </a>
+    </div>
+</section>
+
+<!-- Campus Clubs & Chapters Marquee Strip (Inspired by Reference Image 1) -->
+<div class="campus-marquee animate-in" aria-label="Campus Departments and Student Clubs">
+    <div class="campus-marquee-track">
+        <span class="marquee-item"><span class="marquee-dot"></span>Computer Science &amp; Coding Club</span>
+        <span class="marquee-item"><span class="marquee-dot"></span>Robotics &amp; IoT Innovation Lab</span>
+        <span class="marquee-item"><span class="marquee-dot"></span>Kalotsav Cultural Society</span>
+        <span class="marquee-item"><span class="marquee-dot"></span>Campus Sports &amp; Athletics Council</span>
+        <span class="marquee-item"><span class="marquee-dot"></span>IEEE &amp; ACM Student Chapters</span>
+        <span class="marquee-item"><span class="marquee-dot"></span>Entrepreneurship &amp; Startup Cell</span>
+        <span class="marquee-item"><span class="marquee-dot"></span>Computer Science &amp; Coding Club</span>
+        <span class="marquee-item"><span class="marquee-dot"></span>Robotics &amp; IoT Innovation Lab</span>
+        <span class="marquee-item"><span class="marquee-dot"></span>Kalotsav Cultural Society</span>
+        <span class="marquee-item"><span class="marquee-dot"></span>Campus Sports &amp; Athletics Council</span>
+        <span class="marquee-item"><span class="marquee-dot"></span>IEEE &amp; ACM Student Chapters</span>
+        <span class="marquee-item"><span class="marquee-dot"></span>Entrepreneurship &amp; Startup Cell</span>
+    </div>
+</div>
+
+<!-- 2. Bento Overview Strip (Modeled on Reference Image 1 with Animated Counters) -->
+<section class="reveal">
+    <div class="section-head">
+        <div class="section-kicker">Smart Campus Platform</div>
+        <h2>
+            Connecting Students to
+            <span class="highlight-pill-icon">Smarter</span>
+            &amp; Seamless Campus Experiences
+        </h2>
+    </div>
+
+    <div class="bento-grid">
+        <div class="bento-card bento-forest reveal">
+            <div class="bento-top-row">
+                <div class="bento-label">Upcoming Events</div>
+                <span class="bento-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                </span>
+            </div>
+            <div class="bento-number" data-countup="{{ campus_stats.upcoming_count or 0 }}" data-suffix="+">
+                {{ campus_stats.upcoming_count or 0 }}+
+            </div>
+            <div class="bento-desc">
+                Active technical, cultural, workshop, seminar, and sports events open across departments.
+            </div>
+        </div>
+
+        <div class="bento-card bento-albescent reveal">
+            <div class="bento-top-row">
+                <div class="bento-label">QR Check-In Accuracy</div>
+                <span class="bento-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <polyline points="9 12 11 14 15 10"></polyline>
+                    </svg>
+                </span>
+            </div>
+            <div class="bento-number" data-countup="100" data-suffix="%">100%</div>
+            <div class="bento-desc">
+                Every confirmed seat generates a unique Registration ID, QR pass, and downloadable PDF ticket.
+            </div>
+        </div>
+
+        <div class="bento-card bento-peach reveal">
+            <div class="bento-top-row">
+                <div class="bento-label">Active Campus Students</div>
+                <span class="bento-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                </span>
+            </div>
+            <div class="bento-number" data-countup="{{ campus_stats.student_count or 0 }}" data-suffix="+">
+                {{ campus_stats.student_count or 0 }}+
+            </div>
+            <div class="bento-desc">
+                Real-time capacity protection and instant duplicate registration prevention built in.
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. Modern Category Bars + Searchable Campus Event Directory -->
+<section id="events-directory" class="reveal">
+    <div class="page-header">
+        <div>
+            <h1>Explore Campus Events</h1>
+            <p class="page-subtitle">Filter by category bar, search by keyword, or switch between upcoming and past events.</p>
+        </div>
+        {% if session.get('admin_id') %}
+            <a href="{{ url_for('admin.create_event') }}" class="btn btn-accent">+ Create New Event</a>
+        {% endif %}
+    </div>
+
+    <!-- Interactive Category Bars Grid -->
+    <div class="category-bars-grid">
+        <a href="{{ url_for('events.index', q=search_query, timeframe=timeframe) }}#events-directory"
+           class="cat-bar-card reveal {% if not selected_category %}active{% endif %}">
+            <div class="cat-bar-top">
+                <span class="cat-bar-name">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    All Events
+                </span>
+                <span class="cat-bar-count">{{ total_timeframe_events or 0 }}</span>
+            </div>
+            <div class="cat-bar-track">
+                <div class="cat-bar-fill" style="width: 100%;"></div>
+            </div>
+        </a>
+
+        {% for cat in categories %}
+            {% set cat_count = category_counts.get(cat, 0) %}
+            {% set share_pct = ((cat_count / total_timeframe_events) * 100) if total_timeframe_events > 0 else 0 %}
+            <a href="{{ url_for('events.index', category=cat, q=search_query, timeframe=timeframe) }}#events-directory"
+               class="cat-bar-card reveal {% if selected_category == cat %}active{% endif %}">
+                <div class="cat-bar-top">
+                    <span class="cat-bar-name">
+                        {% if cat == 'Technical' %}
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                        {% elif cat == 'Cultural' %}
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                        {% elif cat == 'Sports' %}
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M4.93 4.93l14.14 14.14"></path><path d="M19.07 4.93L4.93 19.07"></path></svg>
+                        {% elif cat == 'Workshop' %}
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                        {% elif cat == 'Seminar' %}
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line></svg>
+                        {% else %}
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        {% endif %}
+                        {{ cat }}
+                    </span>
+                    <span class="cat-bar-count">{{ cat_count }}</span>
+                </div>
+                <div class="cat-bar-track">
+                    <div class="cat-bar-fill" style="width: {{ [share_pct, 12 if cat_count > 0 else 0]|max }}%;"></div>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+
+    <!-- Sleek Command Search Bar -->
+    <form method="GET" action="{{ url_for('events.index') }}" class="search-command-bar">
+        <div class="search-input-wrap">
+            <input
+                type="text"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Search by event title, description, or venue..."
+                aria-label="Search events"
+            >
+        </div>
+
+        <select name="category" aria-label="Filter by category">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="timeframe" aria-label="Filter by timeframe">
+            <option value="upcoming" {% if timeframe == 'upcoming' %}selected{% endif %}>Upcoming Events</option>
+            <option value="all" {% if timeframe == 'all' %}selected{% endif %}>All Events</option>
+            <option value="past" {% if timeframe == 'past' %}selected{% endif %}>Past Events</option>
+        </select>
+
+        <button type="submit" class="btn btn-accent">Apply Filter</button>
+        {% if search_query or selected_category or timeframe != 'upcoming' %}
+            <a href="{{ url_for('events.index') }}#events-directory" class="btn btn-outline">Reset</a>
+        {% endif %}
+    </form>
+
+    <!-- Modern Event Cards Grid -->
+    {% if events %}
+        <div class="events-grid">
+            {% for event in events %}
+                {% set registered = event.registered_count or 0 %}
+                {% set seats_left = event.capacity - registered %}
+                {% set fill_pct = ((registered / event.capacity) * 100) if event.capacity > 0 else 0 %}
+                {% set cat_slug = 'cat-' + event.category.split(' ')[0]|lower %}
+
+                <article class="event-card reveal">
+                    <div class="event-card-banner {{ cat_slug }}">
+                        <div class="event-date-chip">
+                            <span class="event-date-month">{{ event.event_date|format_month }}</span>
+                            <span class="event-date-day">{{ event.event_date|format_day }}</span>
+                        </div>
+
+                        <div class="event-banner-badges">
+                            <span class="badge badge-pink">{{ event.category }}</span>
+                            {% if event.is_registered %}
+                                <span class="badge badge-success">Registered</span>
+                            {% elif seats_left <= 0 %}
+                                <span class="badge badge-danger">Event Full</span>
+                            {% elif seats_left <= 10 %}
+                                <span class="badge badge-warning">{{ seats_left }} seats left</span>
+                            {% else %}
+                                <span class="badge">{{ seats_left }} seats open</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="event-card-body">
+                        <h3 class="event-title">{{ event.title }}</h3>
+                        <p class="event-desc">
+                            {{ event.description[:125] }}{% if event.description|length > 125 %}...{% endif %}
+                        </p>
+
+                        <div class="event-info-rows">
+                            <div class="event-info-item">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polyline points="12 6 12 12 16 14"></polyline>
+                                </svg>
+                                <span>{{ event.event_date|format_date }} &middot; {{ event.event_time|format_time }}</span>
+                            </div>
+                            <div class="event-info-item">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>
+                                <span>{{ event.venue }}</span>
+                            </div>
+                        </div>
+
+                        <div class="event-capacity-wrap">
+                            <div class="event-capacity-label">
+                                <span>Capacity</span>
+                                <span>{{ registered }} / {{ event.capacity }} filled</span>
+                            </div>
+                            <div class="capacity-bar">
+                                <div class="capacity-fill" style="width: {{ [fill_pct, 100]|min }}%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="event-card-actions">
+                        <a href="{{ url_for('events.event_detail', event_id=event.event_id) }}" class="btn btn-outline btn-sm">
+                            View Details
+                        </a>
+
+                        {% if event.is_registered and event.my_reg_code %}
+                            <a href="{{ url_for('events.registration_confirmation', reg_code=event.my_reg_code) }}" class="btn btn-primary btn-sm">
+                                View Pass &rarr;
+                            </a>
+                        {% elif session.get('student_id') and seats_left > 0 and timeframe != 'past' %}
+                            <form method="POST" action="{{ url_for('events.register_for_event', event_id=event.event_id) }}">
+                                <button type="submit" class="btn btn-accent btn-sm">Register Now &rarr;</button>
+                            </form>
+                        {% elif not session.get('student_id') and not session.get('admin_id') and seats_left > 0 and timeframe != 'past' %}
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-sm">Login to Register</a>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No matching events found</h3>
+            <p>Try clearing your search keyword or switching the category filter.</p>
+        </div>
+    {% endif %}
+</section>
+
+<!-- 4. Dark Editorial Process Band (Modeled on Reference Image 2) -->
+<section class="editorial-band reveal">
+    <h2>Built for Smooth Campus Event Management</h2>
+    <p class="sub">From student sign-up to venue QR verification in three simple steps.</p>
+
+    <div class="editorial-grid">
+        <div class="editorial-card reveal">
+            <span class="editorial-step">Step 01</span>
+            <h3>Student Profile Setup</h3>
+            <p>
+                Students register once with their roll number and department, then browse and filter
+                all campus events from their dashboard.
+            </p>
+        </div>
+
+        <div class="editorial-card reveal">
+            <span class="editorial-step">Step 02</span>
+            <h3>One-Click Registration &amp; PDF Pass</h3>
+            <p>
+                Capacity checks prevent overbooking while generating a unique Registration ID,
+                QR code badge, and printable PDF confirmation pass.
+            </p>
+        </div>
+
+        <div class="editorial-card reveal">
+            <span class="editorial-step">Step 03</span>
+            <h3>QR Code Venue Check-In</h3>
+            <p>
+                Coordinators verify passes at the venue entrance using the Admin Check-In Desk,
+                preventing duplicate entries and exporting CSV attendance logs.
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

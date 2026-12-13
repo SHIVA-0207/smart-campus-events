@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} | Smart Campus{% endblock %}
+
+{% block content %}
+<div class="card form-card" style="text-align: center; padding: 32px 24px;">
+    <h1 style="font-size: 2.2rem; color: var(--primary); margin-bottom: 8px;">Error {{ code }}</h1>
+    <p style="color: var(--text-muted); margin-bottom: 20px;">{{ message }}</p>
+    <a href="{{ url_for('events.index') }}" class="btn btn-primary">Return to Home</a>
+</div>
+{% endblock %}

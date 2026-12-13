@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}QR Code Check-In Desk | Smart Campus{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>QR Code Event Check-In Desk</h1>
+        <p class="page-subtitle">Scan a student's QR pass or enter their Registration ID to verify entry.</p>
+    </div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">&larr; Back to Dashboard</a>
+</div>
+
+<div class="two-col">
+    <section class="card animate-in">
+        <h2 class="card-title" style="display: flex; align-items: center; gap: 8px;">
+            <span class="pulse-dot"></span>
+            <span>Verify &amp; Check In Participant</span>
+        </h2>
+
+        <form id="checkinForm">
+            <div class="form-group">
+                <label for="eventFilterSelect">Filter by Specific Event (Optional)</label>
+                <select id="eventFilterSelect" name="event_id">
+                    <option value="">Any Active Event</option>
+                    {% for ev in events %}
+                        <option value="{{ ev.event_id }}" {% if selected_event_id|string == ev.event_id|string %}selected{% endif %}>
+                            {{ ev.title }} ({{ ev.event_date|format_date }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="registrationCodeInput">Registration ID (Manual Entry or USB QR Scanner)</label>
+                <input
+                    type="text"
+                    id="registrationCodeInput"
+                    placeholder="e.g., SC-E001-A1B2C3"
+                    autocomplete="off"
+                    autofocus
+                >
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="submit" class="btn btn-primary">Verify &amp; Check In</button>
+                <button type="button" id="startCameraBtn" class="btn btn-outline">Start Camera QR Scanner</button>
+                <button type="button" id="stopCameraBtn" class="btn btn-danger" style="display: none;">Stop Camera</button>
+            </div>
+        </form>
+
+        <p id="cameraStatus" class="form-hint" style="margin-top: 10px;"></p>
+        <video id="cameraPreview" class="scanner-video" muted playsinline></video>
+
+        <div id="checkinResult" class="checkin-result" role="status"></div>
+    </section>
+
+    <section class="card">
+        <h2 class="card-title">Recent Check-Ins</h2>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Reg ID</th>
+                        <th>Student</th>
+                        <th>Roll No</th>
+                        <th>Event</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody id="recentCheckinsBody">
+                    {% if recent_checkins %}
+                        {% for item in recent_checkins %}
+                            <tr>
+                                <td><strong>{{ item.registration_code }}</strong></td>
+                                <td>{{ item.full_name }}</td>
+                                <td>{{ item.roll_number }}</td>
+                                <td>{{ item.event_title }}</td>
+                                <td><small>{{ item.checked_in_at }}</small></td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr id="emptyCheckinRow">
+                            <td colspan="5" style="color: var(--text-muted); text-align: center;">
+                                No participants checked in yet.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/qr_checkin.js') }}"></script>
+{% endblock %}

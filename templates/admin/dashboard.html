@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | Smart Campus{% endblock %}
+
+{% block content %}
+<div class="dashboard-banner animate-in">
+    <div>
+        <span class="badge badge-warning">Coordinator Control Center</span>
+        <h1>Admin Dashboard</h1>
+        <p>Overview of campus students, events, registrations, and live QR check-ins.</p>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="{{ url_for('admin.create_event') }}" class="btn btn-accent">+ Create Event</a>
+        <a href="{{ url_for('admin.checkin_desk') }}" class="btn btn-outline">Open QR Check-In Desk</a>
+    </div>
+</div>
+
+<section class="stats-grid animate-in">
+    <div class="stat-card">
+        <div class="stat-label">Total Students</div>
+        <div class="stat-value">{{ stats.total_students or 0 }}</div>
+    </div>
+    <div class="stat-card accent">
+        <div class="stat-label">Total Events ({{ stats.upcoming_events or 0 }} Upcoming)</div>
+        <div class="stat-value">{{ stats.total_events or 0 }}</div>
+    </div>
+    <div class="stat-card sand">
+        <div class="stat-label">Total Registrations</div>
+        <div class="stat-value">{{ stats.total_registrations or 0 }}</div>
+    </div>
+    <div class="stat-card success">
+        <div class="stat-label">Checked-In Attendees</div>
+        <div class="stat-value">{{ stats.total_checked_in or 0 }}</div>
+    </div>
+</section>
+
+<div class="two-col reveal">
+    <section class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <h2 class="card-title" style="margin-bottom: 0;">Recent Registrations</h2>
+            <a href="{{ url_for('admin.manage_events') }}" class="btn btn-outline btn-sm">Manage Events</a>
+        </div>
+
+        {% if recent_registrations %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Reg ID</th>
+                            <th>Student</th>
+                            <th>Event</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in recent_registrations %}
+                            <tr>
+                                <td><strong>{{ item.registration_code }}</strong></td>
+                                <td>{{ item.student_name }}<br><small>{{ item.roll_number }}</small></td>
+                                <td>
+                                    <a href="{{ url_for('admin.event_registrations', event_id=item.event_id) }}">
+                                        {{ item.event_title }}
+                                    </a>
+                                </td>
+                                <td>
+                                    {% if item.checked_in %}
+                                        <span class="badge badge-success">Checked In</span>
+                                    {% else %}
+                                        <span class="badge badge-info">Registered</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="color: var(--text-muted);">No registrations recorded yet.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2 class="card-title">Events by Category</h2>
+        {% if category_summary %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Events</th>
+                            <th>Registrations</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cat in category_summary %}
+                            <tr>
+                                <td><span class="badge">{{ cat.category }}</span></td>
+                                <td>{{ cat.event_count }}</td>
+                                <td>{{ cat.registration_count }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="color: var(--text-muted);">No events created yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

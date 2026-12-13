@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Student Registration | Smart Campus{% endblock %}
+
+{% block content %}
+<div class="auth-split auth-split-wide animate-in">
+    <aside class="auth-aside">
+        <div>
+            <span class="badge badge-pink">New Student</span>
+            <h2>Join Smart Campus Events</h2>
+            <p>
+                Create your verified student account once to register for hackathons,
+                workshops, cultural fests, and sports tournaments across campus.
+            </p>
+            <ul class="auth-aside-list">
+                <li>&bull; Unique Registration ID for every event</li>
+                <li>&bull; Duplicate registration protection</li>
+                <li>&bull; Downloadable PDF &amp; QR pass</li>
+            </ul>
+        </div>
+        <div style="font-size: 0.84rem; color: var(--sand-soft);">
+            Already have an account?
+            <a href="{{ url_for('auth.login') }}" style="color: var(--peach-fuzz); font-weight: 600;">
+                Sign in here &rarr;
+            </a>
+        </div>
+    </aside>
+
+    <div class="auth-form-pane">
+        <h1 class="card-title" style="font-size: 1.4rem; margin-bottom: 6px;">Create Student Account</h1>
+        <p class="page-subtitle" style="margin-bottom: 18px;">
+            Fill in your academic details to get started.
+        </p>
+
+        <form method="POST" action="{{ url_for('auth.register') }}" data-password-match>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="full_name">Full Name *</label>
+                    <input
+                        type="text"
+                        id="full_name"
+                        name="full_name"
+                        value="{{ form_data.get('full_name', '') }}"
+                        placeholder="e.g., Ananya Sharma"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="roll_number">Roll Number / Student ID *</label>
+                    <input
+                        type="text"
+                        id="roll_number"
+                        name="roll_number"
+                        value="{{ form_data.get('roll_number', '') }}"
+                        placeholder="e.g., 23CS105"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="email">College Email Address *</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="{{ form_data.get('email', '') }}"
+                        placeholder="student@smartcampus.edu"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number *</label>
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        value="{{ form_data.get('phone', '') }}"
+                        placeholder="10-digit mobile number"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="department">Department *</label>
+                    <select id="department" name="department" required>
+                        <option value="">-- Select Department --</option>
+                        {% for dept in departments %}
+                            <option value="{{ dept }}" {% if form_data.get('department') == dept %}selected{% endif %}>
+                                {{ dept }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="year_of_study">Year of Study *</label>
+                    <select id="year_of_study" name="year_of_study" required>
+                        <option value="">-- Select Year --</option>
+                        {% for yr, label in [(1, '1st Year'), (2, '2nd Year'), (3, '3rd Year'), (4, '4th Year')] %}
+                            <option value="{{ yr }}" {% if form_data.get('year_of_study')|string == yr|string %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="reg_password">Password *</label>
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="reg_password"
+                            name="password"
+                            data-pwd-primary
+                            placeholder="Minimum 6 characters"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="password-toggle-btn"
+                            data-toggle-password="reg_password"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                            title="Show password"
+                        ></button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="reg_confirm_password">Confirm Password *</label>
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="reg_confirm_password"
+                            name="confirm_password"
+                            data-pwd-confirm
+                            placeholder="Re-enter password"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="password-toggle-btn"
+                            data-toggle-password="reg_confirm_password"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                            title="Show password"
+                        ></button>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-accent btn-block">Create Student Account</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} | Smart Campus{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="badge">{{ event.category }}</span>
+        <h1 style="margin-top: 8px;">{{ event.title }}</h1>
+        <p class="page-subtitle">
+            Organized by {{ event.organizer_name or 'Campus Event Committee' }}
+        </p>
+    </div>
+    <div>
+        <a href="{{ url_for('events.index') }}" class="btn btn-outline">&larr; Back to Events</a>
+    </div>
+</div>
+
+<div class="two-col">
+    <div class="card">
+        <h2 class="card-title">About This Event</h2>
+        <p style="white-space: pre-line; margin-bottom: 18px;">{{ event.description }}</p>
+
+        <h3 style="font-size: 1rem; color: var(--primary); margin-bottom: 10px;">Event Schedule &amp; Venue</h3>
+        <ul class="event-meta">
+            <li><strong>Date:</strong> {{ event.event_date|format_date }}</li>
+            <li><strong>Time:</strong> {{ event.event_time|format_time }}</li>
+            <li><strong>Venue:</strong> {{ event.venue }}</li>
+            <li><strong>Event Status:</strong> {{ event.status }}</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Seat Availability &amp; Registration</h2>
+        {% set registered = event.registered_count or 0 %}
+        {% set pct = ((registered / event.capacity) * 100) if event.capacity > 0 else 0 %}
+
+        <p><strong>{{ registered }}</strong> of <strong>{{ event.capacity }}</strong> seats filled</p>
+        <div class="capacity-bar">
+            <div class="capacity-fill" style="width: {{ [pct, 100]|min }}%;"></div>
+        </div>
+        <p class="form-hint" style="margin-bottom: 16px;">
+            {% if seats_left > 0 %}
+                {{ seats_left }} seat(s) remaining.
+            {% else %}
+                No seats remaining.
+            {% endif %}
+        </p>
+
+        {% if existing_registration %}
+            <div class="alert alert-success" style="margin-bottom: 14px;">
+                <span>You are registered! ID: <strong>{{ existing_registration.registration_code }}</strong></span>
+            </div>
+            <a href="{{ url_for('events.registration_confirmation', reg_code=existing_registration.registration_code) }}"
+               class="btn btn-primary btn-block" style="margin-bottom: 8px;">
+                View QR Confirmation Pass
+            </a>
+            <a href="{{ url_for('events.download_registration_pdf', reg_code=existing_registration.registration_code) }}"
+               class="btn btn-outline btn-block">
+                Download PDF Confirmation
+            </a>
+
+        {% elif session.get('admin_id') %}
+            <a href="{{ url_for('admin.event_registrations', event_id=event.event_id) }}"
+               class="btn btn-primary btn-block">
+                View Registered Participants
+            </a>
+
+        {% elif event.status != 'Active' %}
+            <button type="button" class="btn btn-outline btn-block" disabled>
+                Registration Closed ({{ event.status }})
+            </button>
+
+        {% elif is_past %}
+            <button type="button" class="btn btn-outline btn-block" disabled>
+                Event Already Completed
+            </button>
+
+        {% elif seats_left <= 0 %}
+            <button type="button" class="btn btn-danger btn-block" disabled>
+                Event Full
+            </button>
+
+        {% elif session.get('student_id') %}
+            <form method="POST" action="{{ url_for('events.register_for_event', event_id=event.event_id) }}">
+                <button type="submit" class="btn btn-accent btn-block">
+                    Confirm Registration
+                </button>
+            </form>
+            <p class="form-hint" style="margin-top: 8px;">
+                A unique Registration ID and QR code pass will be generated immediately.
+            </p>
+
+        {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-block" style="margin-bottom: 8px;">
+                Student Login to Register
+            </a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-outline btn-block">
+                New Student? Create Account
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
