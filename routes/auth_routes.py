@@ -3,11 +3,10 @@ Student authentication, registration, dashboard, and profile management routes.
 """
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
-from pymysql.err import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from config import Config
-from db import execute_query, fetch_all, fetch_one
+from db import DB_INTEGRITY_ERRORS, execute_query, fetch_all, fetch_one
 from utils import (
     normalize_phone,
     student_login_required,
@@ -105,7 +104,7 @@ def register():
                     password_hash,
                 ),
             )
-        except IntegrityError:
+        except DB_INTEGRITY_ERRORS:
             flash("An account with this email or roll number already exists.", "danger")
             return render_template(
                 "register.html",

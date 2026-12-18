@@ -4,18 +4,25 @@ Reads settings from environment variables (.env) with sensible local defaults.
 """
 
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 
 load_dotenv()
 
+BASE_DIR = Path(__file__).resolve().parent
+
 
 class Config:
-    """Base configuration class for Flask and MySQL."""
+    """Base configuration class for Flask, MySQL, and optional SQLite mode."""
 
     SECRET_KEY = os.getenv("SECRET_KEY", "smart-campus-dev-secret-key-2026")
     DEBUG = os.getenv("FLASK_DEBUG", "False").lower() in ("true", "1", "yes")
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
+
+    # Database engine: 'mysql' (default local/production) or 'sqlite' (free cloud tiers)
+    DB_ENGINE = os.getenv("DB_ENGINE", "mysql").strip().lower()
+    SQLITE_PATH = os.getenv("SQLITE_PATH", str(BASE_DIR / "database" / "smart_campus.db"))
 
     # MySQL database settings
     DB_HOST = os.getenv("DB_HOST", "localhost")

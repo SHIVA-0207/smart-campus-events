@@ -1,18 +1,78 @@
 """
-MySQL database connection and query helper module.
+Database connection and query helper module.
 
-Uses PyMySQL with DictCursor so queries return clean Python dictionaries.
-Provides a context manager for safe connection handling and transactions.
+Supports MySQL via PyMySQL (default) and file-backed SQLite (when DB_ENGINE=sqlite
+for free cloud hosting tiers without MySQL). Uses dictionary rows and safe
+transaction context management.
 """
 
 from contextlib import contextmanager
+import re
+import sqlite3
+
 import pymysql
 from pymysql.cursors import DictCursor
+
 from config import Config
+
+DB_INTEGRITY_ERRORS = (pymysql.err.IntegrityError, sqlite3.IntegrityError)
+
+
+class _SQLiteCompatCursor:
+    """Translates MySQL %s placeholders and CURDATE()/FOR UPDATE for SQLite."""
+
+    def __init__(self, sqlite_conn):
+        self._cursor = sqlite_conn.cursor()
+        self.lastrowid = None
+
+    def _translate_sql(self, query):
+        sql = query.replace("%s", "?")
+        sql = re.sub(r"\bCURDATE\(\)", "DATE('now')", sql, flags=re.IGNORECASE)
+        sql = re.sub(r"\bFOR\s+UPDATE\b", "", sql, flags=re.IGNORECASE)
+        return sql
+
+    def execute(self, query, params=()):
+        translated = self._translate_sql(query)
+        self._cursor.execute(translated, tuple(params) if params else ())
+        self.lastrowid = self._cursor.lastrowid
+
+    def fetchone(self):
+        row = self._cursor.fetchone()
+        return dict(row) if row is not None else None
+
+    def fetchall(self):
+        return [dict(row) for row in self._cursor.fetchall()]
+
+    def close(self):
+        self._cursor.close()
+
+
+class _SQLiteCompatConnection:
+    """Minimal PyMySQL-compatible wrapper around sqlite3.Connection."""
+
+    def __init__(self, db_path):
+        self._conn = sqlite3.connect(db_path, timeout=15.0)
+        self._conn.row_factory = sqlite3.Row
+        self._conn.execute("PRAGMA foreign_keys = ON;")
+
+    def cursor(self):
+        return _SQLiteCompatCursor(self._conn)
+
+    def commit(self):
+        self._conn.commit()
+
+    def rollback(self):
+        self._conn.rollback()
+
+    def close(self):
+        self._conn.close()
 
 
 def get_db_connection():
-    """Create and return a new MySQL connection using configured credentials."""
+    """Create and return a new database connection (MySQL by default, or SQLite)."""
+    if Config.DB_ENGINE == "sqlite":
+        return _SQLiteCompatConnection(Config.SQLITE_PATH)
+
     return pymysql.connect(
         host=Config.DB_HOST,
         port=Config.DB_PORT,
@@ -28,7 +88,7 @@ def get_db_connection():
 @contextmanager
 def db_cursor(commit=False):
     """
-    Context manager that opens a connection and DictCursor, optionally commits,
+    Context manager that opens a connection and cursor, optionally commits,
     rolls back on error, and always closes resources cleanly.
     """
     conn = get_db_connection()

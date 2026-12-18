@@ -1,6 +1,7 @@
 # Virtual environment & local secrets
 .venv/
 .env
+database/*.db
 
 # Python & test caches
 __pycache__/
